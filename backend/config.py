@@ -11,7 +11,6 @@ for _candidate in [
     Path(__file__).resolve().parents[1] / ".env",  # repo root when running locally
     Path.cwd() / ".env",                           # Docker WORKDIR /app
     Path(__file__).resolve().parent / ".env",      # adjacent to config.py
-    Path(__file__).resolve().parents[0] / ".env",
 ]:
     if _candidate.is_file():
         load_dotenv(_candidate, override=False)
@@ -27,13 +26,6 @@ def _csv_env(name: str, default: list[str]) -> list[str]:
 		return default
 	values = [value.strip() for value in raw.split(",") if value.strip()]
 	return values or default
-
-
-def _required_env(name: str) -> str:
-	value = os.getenv(name, "").strip()
-	if not value:
-		raise RuntimeError(f"Missing required environment variable: {name}")
-	return value
 
 
 OLLAMA_BASE_URL = (os.getenv("OLLAMA_BASE_URL") or "").strip() or "http://127.0.0.1:11434"

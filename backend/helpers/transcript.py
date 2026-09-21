@@ -92,7 +92,7 @@ def _fetch_transcript_sync(video_id: str) -> str:
             raise AttributeError("No transcript fetch method")
         # instance fetch vs static get_transcript have different signatures
         try:
-            t = fetch(video_id, languages=_LANG_PREFS) if fetch is getattr(ytt, "fetch", None) else fetch(video_id, languages=_LANG_PREFS)
+            t = fetch(video_id, languages=_LANG_PREFS)
         except TypeError:
             t = fetch(video_id)
     except TranscriptsDisabled:

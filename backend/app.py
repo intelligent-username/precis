@@ -78,9 +78,7 @@ async def favicon():
         cand = _frontend_dist_path / "favicon.ico"
         if cand.is_file():
             return FileResponse(cand)
-        # also check assets/logo
-        cand2 = _frontend_dist_path / "assets"
-        # fallback to empty json if no file — prevents 404 spam
+    # fallback to empty json if no file — prevents 404 spam
     return {}
 
 

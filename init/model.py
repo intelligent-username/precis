@@ -12,7 +12,7 @@ from transformers import (
     PreTrainedTokenizer,
 )
 
-from src.config import ModelConfig
+from init.config import ModelConfig
 
 logger = logging.getLogger(__name__)
 

@@ -13,7 +13,7 @@ from transformers import (
 )
 from torch.utils.data import Dataset
 
-from src.config import TrainingConfig
+from init.config import TrainingConfig
 
 logger = logging.getLogger(__name__)
 

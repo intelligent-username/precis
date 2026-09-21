@@ -6,7 +6,7 @@ from typing import Dict, List, Optional, Any
 from torch.utils.data import Dataset
 from transformers import PreTrainedTokenizer
 
-from src.config import DataConfig
+from init.config import DataConfig
 
 logger = logging.getLogger(__name__)
 

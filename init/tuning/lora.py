@@ -7,7 +7,7 @@ from typing import Optional
 from peft import LoraConfig, get_peft_model, PeftModel, TaskType
 from transformers import PreTrainedModel
 
-from src.config import TrainingConfig
+from init.config import TrainingConfig
 
 logger = logging.getLogger(__name__)
 

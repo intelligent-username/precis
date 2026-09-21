@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.config import ModelConfig, DataConfig
-from src.model import load_tokenizer
-from src.tuning.data import create_dummy_data
+from init.config import ModelConfig, DataConfig
+from init.model import load_tokenizer
+from init.tuning.data import create_dummy_data
 
 from transformers import AutoModelForCausalLM
 from peft import PeftModel

@@ -6,6 +6,5 @@ import App from './App.jsx'
 // caused duplicate /models + /warmup calls on every reload → perceived lag
 // and "stops after script fetching" race. We run without it for stability.
 // Re-enable only if you need to audit effects.
-// import { StrictMode } from 'react'
 
 createRoot(document.getElementById('root')).render(<App />)

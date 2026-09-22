@@ -31,22 +31,34 @@ pinned: false
 | **Article / transcript**  | Paste any text directly                                                       |
 | **File upload**           | Drag-and-drop `.txt` files                                                    |
 | **Streaming**             | Summaries stream token-by-token from Ollama via NDJSON                        |
-| **Model switching**       | Choose between available Ollama models from the UI                            |
+| **Model switching**       | Choose between available Ollama models from the UI with live VRAM warmup      |
+
+### Keyboard Shortcuts
+
+| Shortcut | Action | Behavior |
+|---|---|---|
+| <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | **Generate** | Triggers summarization on the active tab |
+| <kbd>Ctrl</kbd> + <kbd>C</kbd> | **Cancel** | Stops active generation; preserves streamed tokens as a `· partial` summary |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>C</kbd> | **Copy Link** | Copies current YouTube URL to clipboard |
 
 ---
 
 ## API Endpoints
 
-| Method  |       Path              |     Description       |
-|---------|-------------------------|-----------------------|
-| `GET`   | `/health`               | Health check          |
-| `GET`   | `/status`               | Ollama statuses, etc. |
-| `GET`   | `/models`               | List available models |
-| `POST`  | `/summarize/transcript` | Raw text summary      |
-| `POST`  | `/summarize/youtube`    | YouTube video by URL  |
-| `POST`  | `/summarize/file`       | `.txt` file summary   |
+| Method  | Path                     | Auth Required | Description |
+|---------|--------------------------|:-------------:|-------------|
+| `GET`   | `/health`                | No            | Service liveness check |
+| `GET`   | `/status`                | No            | Ollama reachability, model configuration, version info |
+| `GET`   | `/models`                | No            | Lists installed models, currently running VRAM models, and default |
+| `POST`  | `/warmup`                | No            | Pre-loads model into Ollama VRAM (`?model=<name>`) |
+| `GET`   | `/warmup/status`         | No            | Checks if model is currently loaded in memory (`?model=<name>`) |
+| `POST`  | `/unload`                | No            | Evicts a specific model or all models from VRAM |
+| `GET`   | `/api`                   | No            | API root metadata and documentation links |
+| `POST`  | `/summarize/transcript`  | `X-API-Key`   | Plain-text summarization (JSON body) |
+| `POST`  | `/summarize/youtube`     | `X-API-Key`   | YouTube video transcript fetch + summary (JSON body) |
+| `POST`  | `/summarize/file`        | `X-API-Key`   | Plain `.txt` file upload (`multipart/form-data`, optional `?model=`) |
 
-All `/summarize/*` endpoints accept an optional `model` field to override the default and require `X-API-Key` header (`PRECIS_API_KEY`).
+All `/summarize/*` endpoints stream responses via NDJSON (`application/x-ndjson`) and require the `X-API-Key` header matching `PRECIS_API_KEY`. Model reasoning and `<think>` blocks are isolated server-side and streamed as formatted markdown blockquotes.
 
 ---
 
@@ -78,17 +90,26 @@ cp .env.example .env
 # VITE_API_KEY must match PRECIS_API_KEY so the baked frontend can auth
 ```
 
-> **`.env.example` defaults for Docker (host Ollama):**
-> ```ini
-> OLLAMA_BASE_URL=http://127.0.0.1:11434        # for local `uvicorn` without Docker; Docker compose hard-codes http://host.docker.internal:11434 (host GPU)
-> DEFAULT_MODEL=phi4-mini:latest
-> AVAILABLE_MODELS=phi4-mini:latest,qwen3:4b
-> PRECIS_API_KEY=replace-with-a-long-random-secret
-> VITE_API_KEY=replace-with-a-long-random-secret
-> PRECIS_ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8000
-> VITE_API_BASE_URL=                            # empty = same origin (correct for Docker)
-> # NOTE: OLLAMA_HOST_DIR removed — no Docker Ollama container, no bind mount. Host Ollama uses its native store.
-> ```
+> **Configuration & Environment Variables:**
+>
+> | Variable | Default | Purpose |
+> |---|---|---|
+> | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Host Ollama URL (Docker Compose sets `http://host.docker.internal:11434`) |
+> | `DEFAULT_MODEL` | `phi4-mini:latest` | Default model tag when none specified in request |
+> | `AVAILABLE_MODELS` | `phi4-mini:latest` | Comma-separated allowlist of models |
+> | `PRECIS_API_KEY` | *(required)* | Secret token checked against `X-API-Key` on `/summarize/*` |
+> | `VITE_API_KEY` | *(required)* | Inlined into frontend bundle at build time to authenticate with API |
+> | `VITE_API_BASE_URL` | `""` | Base API URL; empty string uses same origin (or Vite proxy in dev) |
+> | `VITE_PROXY_TARGET` | `http://api:8000` | Target backend host used by Docker frontend container |
+> | `PORT` | `8000` | Service listening port (defaults to `8000`, Hugging Face Spaces sets `7860`) |
+> | `PRECIS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:8000` | CORS allowed origins |
+> | `OLLAMA_KEEP_ALIVE` | `30m` | Duration Ollama retains loaded model in VRAM |
+> | `MAX_SUMMARY_TOKENS` | `120` | Max tokens generated per summary |
+> | `TEMPERATURE` | `0.2` | Generation sampling temperature |
+> | `PRECIS_MAX_UPLOAD_BYTES` | `10485760` | Max upload size for `/summarize/file` (10 MB) |
+> | `PRECIS_MAX_TRANSCRIPT_CHARS` | `250000` | Max characters allowed for text summarization |
+> | `CHOKIDAR_USEPOLLING` | `1` | Enables filesystem polling for Vite HMR across Docker on Windows |
+> | `CHOKIDAR_INTERVAL` | `1000` | Polling interval in milliseconds to prevent CPU thrashing |
 
 ### 3. Run
 
@@ -116,7 +137,7 @@ The API will 503 until a model is installed. On **host**:
 ```bash
 ollama pull phi4-mini:latest
 # optional extras:
-ollama pull qwen3:4b
+ollama pull qwen2.5:3b
 ollama list
 ```
 
@@ -125,15 +146,15 @@ Then refresh http://localhost:5173 — the model selector populates automaticall
 #### Useful commands
 
 ```bash
-docker compose up --watch -d   # detached with watch
-docker compose logs -f api     # tail API logs (no ollama container anymore)
+docker compose up --watch -d   # detached with watch (api + frontend containers)
+docker compose logs -f api     # tail API logs
 docker compose logs -f frontend
 docker compose down            # stop api+frontend
 docker compose ps
 curl http://localhost:8000/health
 curl http://localhost:8000/status
 curl http://host.docker.internal:11434/api/tags # verify host Ollama reachable from Docker
-# prod without watch/HMR (static frontend at 8000):
+# prod without watch/HMR (static frontend baked into api image at 8000):
 docker compose -f docker-compose.yml up --build -d
 ```
 
@@ -142,7 +163,9 @@ docker compose -f docker-compose.yml up --build -d
 If you just want the API image and already run Ollama natively (`ollama serve` on host):
 
 ```bash
-docker build -t precis .
+docker build -t precis \
+  --build-arg PRECIS_API_KEY=your-secret-key \
+  --build-arg VITE_API_KEY=your-secret-key .
 docker run --rm -p 8000:8000 --env-file .env \
   -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
   --add-host=host.docker.internal:host-gateway \

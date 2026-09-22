@@ -120,20 +120,6 @@ body {
   background-color: var(--color-btn-primary-hover-bg);
 }
 
-.btn-lg {
-  padding: 10px 24px;
-  font-size: 16px;
-  line-height: 24px;
-}
-
-/* Card styles */
-.card {
-  background-color: var(--color-canvas-subtle);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-1);
-  padding: var(--spacing-4);
-}
-
 /* Input styles */
 .input {
   width: 100%;
@@ -207,17 +193,6 @@ body {
   color: var(--color-fg-muted);
 }
 
-.dropzone-text {
-  font-size: 16px;
-  color: var(--color-fg-muted);
-  text-align: center;
-}
-
-.dropzone-hint {
-  font-size: 12px;
-  color: var(--color-fg-subtle);
-}
-
 /* Animations */
 @keyframes fadeIn {
   from {
@@ -230,21 +205,8 @@ body {
   }
 }
 
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
 .fade-in {
   animation: fadeIn 0.3s ease-out forwards;
-}
-
-.pulse {
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Scrollbar */

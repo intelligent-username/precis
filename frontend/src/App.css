@@ -339,7 +339,6 @@
   color: var(--color-danger-fg);
 }
 
-.inline-result--loading,
 .inline-result--streaming {
   background-color: var(--color-canvas-inset);
   border-color: var(--color-border-muted);
@@ -521,7 +520,7 @@
     background-color: #24292f;
     color: #ffffff;
     font-size: 11px;
-    font-family: var(--font-family-sans);
+    font-family: var(--font-family);
     font-weight: 500;
     padding: 5px 8px;
     border-radius: 6px;

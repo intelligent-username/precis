@@ -38,7 +38,7 @@ export default function InlineResult({ error, loading, response, streamingText, 
                         </svg>
                         Summary
                         {response.cancelled && (
-                            <span style={{ fontWeight: 400, opacity: 0.6, textTransform: 'none', letterSpacing: 0, marginLeft: 4 }}>· partial</span>
+                            <span style={{ fontWeight: 400, opacity: 0.6, marginLeft: 4 }}>· partial</span>
                         )}
                         <span className="response-badge" style={{ marginLeft: 'auto' }}>{response.model ?? selectedModel}</span>
                     </div>

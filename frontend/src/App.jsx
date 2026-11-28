@@ -274,7 +274,7 @@ function App() {
                     <label className="field-label">Article or transcript</label>
                     <textarea
                       className="textarea"
-                      placeholder="Paste your article or transcript here…"
+                      placeholder="Paste an article or transcript"
                       value={transcript}
                       onChange={(e) => setTranscript(e.target.value)}
                     />

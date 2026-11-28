@@ -62,9 +62,9 @@ All `/summarize/*` endpoints stream responses via NDJSON (`application/x-ndjson`
 
 ---
 
-## Quick Start (Docker) — Host Ollama, GPU Fast
+## Quick Start (Docker)
 
-**Host Ollama (Option A) is now the ONLY supported Docker setup.** No Ollama container, no 2.5GB re-download, no 600% CPU. Docker only runs `api` (FastAPI + baked frontend) + `frontend` (Vite HMR). Ollama runs natively on the host for full GPU speed.
+**Host Ollama (Option A) is now the ONLY supported Docker setup.** No Ollama container. Docker only runs `api` (FastAPI + baked frontend) + `frontend` (Vite HMR). Ollama runs natively on the host for full GPU speed.
 
 > **Python runs inside the `precis` conda environment** — same as your local setup. The `Dockerfile` uses `continuumio/miniconda3` + `environment.yml` to create `conda env precis` (Python 3.11) and installs all deps there; the container's `PATH` points to `/opt/conda/envs/precis/bin`, so `uvicorn` runs from `precis`.
 
